@@ -2,7 +2,7 @@
 
 These files start the **full game with the multiplayer mod** through Wine or Proton. They do not replace Unity or the game simulation and are not a standalone dedicated server. The runner downloads no games, credentials, packages or runtimes. Initial MelonLoader preparation may require additional dependencies.
 
-The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a usable GPU. A first service trial with a separate Wine 10.0 runtime loaded the game, loader and mods in headless mode, but failed before hosting with `Steamworks is not initialized` and no readable save for the configured account. **A working Linux host and multiplayer connections remain unverified.** Xvfb supplies a display, not a GPU. See [the recorded trial](../../VERIFICATION.md#linux-target-and-remaining-gaps).
+The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a usable GPU. With Wine 10.0 and a normally authenticated Steam session, the game loaded a disposable world in headless mode, hosted on UDP port 1919 and confirmed a saved shutdown. **No guest players participated; multiplayer compatibility remains unverified.** Xvfb supplies a display, not a GPU. See [the recorded trial](../../VERIFICATION.md#linux-target-and-remaining-gaps).
 
 ## Files and preparation
 
@@ -21,6 +21,16 @@ The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a
 5. Import a copied test save deliberately into the separate prefix and verify its Steam association. The runner does not search for or copy personal saves. The game installation must be writable for loader logs, generated files and configuration.
 
 The full game still needs its normal Steam client session in the same runtime environment. Headless mode does not provide account authentication. Establish that session before starting the game service, then place the disposable save in the authenticated account's save directory. Valve documents [account and simultaneous-use constraints](https://help.steampowered.com/en/faqs/view/71EA-CDCE-FB5C-82B3); do not assume one account can run the host game and a separate player simultaneously. No Steam credentials are included in these deployment files.
+
+## Optional Windows Steam session under Wine
+
+`sr2-steam.service`, `steam-session.sh` and `sr2-host-steam.conf` are opt-in examples for the tested Wine 10.0 layout. Adjust their absolute runtime and Steam paths to your installation. They assume an officially installed Windows Steam client inside `/var/lib/sr2host/wine`, with its owner already signed in normally. They do not download Steam, provision accounts or bypass sign-in.
+
+Install the launcher as executable at `/srv/sr2host/runner/steam-session.sh`, the Steam unit as `/etc/systemd/system/sr2-steam.service`, and the host drop-in as `/etc/systemd/system/sr2-host.service.d/steam-session.conf`. Validate the units and run `systemctl daemon-reload` before use. Start Steam, verify normal sign-in, then start the host. Enable boot startup only after your own successful live trial.
+
+Both services retain `PrivateTmp=yes`. The drop-in uses `JoinsNamespaceOf=sr2-steam.service` to share their private temporary-file namespace; merely using the same Wine prefix in two unrelated private namespaces leaves Wine/Steam IPC separated. The dependency also orders the game after Steam and stops/restarts the game with an explicit Steam-service stop/restart. Other system users and services do not share this private namespace. See [systemd's namespace documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#JoinsNamespaceOf=).
+
+Steam remains under the unprivileged `sr2host` account with its own CPU, memory and task limits. The example has no short interactive-session lifetime, so it remains available to the host. Automatic Steam restarts are disabled in this template. Startup ordering alone is not proof of completed Steam authentication; inspect the live game status and logs after restart.
 
 ## Loader and runtime
 

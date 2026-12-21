@@ -1,0 +1,35 @@
+[Unit]
+Description=Steam session for the Slime Rancher 2 host
+Wants=network-online.target
+After=network-online.target
+Before=sr2-host.service
+
+[Service]
+Type=simple
+User=sr2host
+Group=sr2host
+WorkingDirectory=/var/lib/sr2host/wine/drive_c/Program Files (x86)/Steam
+Environment=WINEPREFIX=/var/lib/sr2host/wine
+Environment=WINEDEBUG=-all
+Environment=WINEDLLOVERRIDES=mscoree,mshtml=
+Environment=LIBGL_ALWAYS_SOFTWARE=1
+ExecStart=/usr/bin/xvfb-run -a -s "-screen 0 1280x800x24 -nolisten tcp" /srv/sr2host/runner/steam-session.sh run
+ExecStop=/srv/sr2host/runner/steam-session.sh stop
+TimeoutStopSec=45
+KillMode=control-group
+Restart=no
+CPUQuota=200%
+MemoryMax=4G
+MemorySwapMax=0
+TasksMax=512
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/sr2host /srv/sr2host/game
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
