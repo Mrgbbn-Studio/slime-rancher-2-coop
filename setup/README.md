@@ -34,7 +34,8 @@ Der Ordner muss beschreibbar sein. Bei einem Rechtefehler die Steam-Bibliothek u
 
 ```powershell
 ./setup/Build.ps1 -ModDll './SR2MP/bin/Release/net6.0/SR2MP.dll'
-dotnet run --project setup/tests/InstallerCore.Tests.csproj -m:1 -p:BuildInParallel=false
+dotnet build setup/tests/InstallerCore.Tests.csproj -m:1 -p:BuildInParallel=false
+dotnet run --project setup/tests/InstallerCore.Tests.csproj --no-build --no-restore
 ```
 
 Der Hash ist für diesen Release absichtlich festgelegt. Bei einem selbst erzeugten neuen Mod-Build sind der eingebettete Hash in `Program.cs`, die Prüfung in `Build.ps1` und der dokumentierte Prüfstand gemeinsam zu aktualisieren. Die alten Tests dürfen nicht als Nachweis eines geänderten Binaries ausgegeben werden.

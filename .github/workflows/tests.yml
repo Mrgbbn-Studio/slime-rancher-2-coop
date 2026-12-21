@@ -23,6 +23,9 @@ jobs:
       - name: UDP receive
         run: dotnet run --project tests/UdpReceive/UdpReceive.csproj
       - name: Player installer
-        run: dotnet run --project setup/tests/InstallerCore.Tests.csproj -m:1 -p:BuildInParallel=false
+        run: |
+          dotnet build setup/tests/InstallerCore.Tests.csproj -m:1 -p:BuildInParallel=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project setup/tests/InstallerCore.Tests.csproj --no-build --no-restore
       - name: Linux runner process and configuration tests
         run: python deploy/linux/test_runner.py -v
