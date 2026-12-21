@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(SR2_GAME_DIR)</GameDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'SR2MP' and '$(GameDir)' != ''">
+    <Reference Include="$(GameDir)/MelonLoader/Il2CppAssemblies/*.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)/MelonLoader/net6/MelonLoader.dll;$(GameDir)/MelonLoader/net6/0Harmony.dll;$(GameDir)/MelonLoader/net6/Il2CppInterop.Runtime.dll;$(GameDir)/MelonLoader/net6/Il2CppInterop.Common.dll;$(GameDir)/Mods/Starlight.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="$(GameDir)/MelonLoader/net6/AssetsTools.NET.dll;$(GameDir)/MelonLoader/net6/UnityEngine.Il2CppAssetBundleManager.dll;$(GameDir)/MelonLoader/net6/UnityEngine.Il2CppImageConversionManager.dll;$(GameDir)/MelonLoader/net6/Newtonsoft.Json.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

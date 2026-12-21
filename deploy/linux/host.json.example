@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "saveId": "",
+  "autoLoadSave": true,
+  "port": 1919,
+  "enableIPv6": false,
+  "readinessTimeoutSeconds": 180,
+  "targetFrameRate": 30
+}

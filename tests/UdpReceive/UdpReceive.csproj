@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>10.0</LangVersion>
+    <NetworkManagerSource Condition="'$(NetworkManagerSource)' == ''">../../SR2MP/Server/Managers/NetworkManager.cs</NetworkManagerSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(NetworkManagerSource)" Link="Production/NetworkManager.cs" />
+    <Compile Include="../../SR2MP/Server/Models/ClientInfo.cs" Link="Production/ClientInfo.cs" />
+    <Compile Include="../../SR2MP/Packets/Utils/NetworkChannel.cs" Link="Production/NetworkChannel.cs" />
+    <Compile Include="../../SR2MP/Packets/Utils/PacketReliability.cs" Link="Production/PacketReliability.cs" />
+  </ItemGroup>
+</Project>

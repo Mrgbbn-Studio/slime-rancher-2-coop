@@ -1,0 +1,42 @@
+[Unit]
+Description=Experimental Slime Rancher 2 full game host
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=sr2host
+Group=sr2host
+WorkingDirectory=/srv/sr2host/game
+EnvironmentFile=/etc/sr2host/host.env
+ExecStartPre=/usr/bin/python3 /srv/sr2host/runner/sr2-host.py check
+ExecStart=/usr/bin/python3 /srv/sr2host/runner/sr2-host.py run
+
+# Initial experiment budget, NOT measured requirements or a player-count promise.
+CPUQuota=300%
+MemoryMax=8G
+MemorySwapMax=0
+TasksMax=512
+LimitNOFILE=8192
+
+StateDirectory=sr2host
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/sr2host/game /var/lib/sr2host
+
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=180
+# SIGTERM reaches the runner first, so it can request save+quit from the mod.
+# systemd still kills the entire unit if the overall shutdown deadline expires.
+KillMode=mixed
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,28 @@
+name: Standalone tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Host policy
+        run: dotnet run --project tests/Hosting/Hosting.Tests.csproj
+      - name: Leave lifecycle
+        run: dotnet run --project tests/LeaveLifecycle/LeaveLifecycle.csproj
+      - name: UDP receive
+        run: dotnet run --project tests/UdpReceive/UdpReceive.csproj
+      - name: Player installer
+        run: dotnet run --project setup/tests/InstallerCore.Tests.csproj -m:1 -p:BuildInParallel=false
+      - name: Linux runner process and configuration tests
+        run: python deploy/linux/test_runner.py -v

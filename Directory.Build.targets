@@ -1,0 +1,7 @@
+<Project>
+  <Target Name="ValidateLocalGameReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' == 'SR2MP' and '$(GameDir)' != ''">
+    <Error Condition="!Exists('$(GameDir)/MelonLoader/Il2CppAssemblies/Assembly-CSharp.dll')" Text="GameDir must contain MelonLoader-generated interfaces for your own Slime Rancher 2 installation. Launch that installation with MelonLoader once first." />
+    <Error Condition="!Exists('$(GameDir)/MelonLoader/net6/MelonLoader.dll')" Text="MelonLoader 0.7.3 is required in GameDir." />
+    <Error Condition="!Exists('$(GameDir)/Mods/Starlight.dll')" Text="Install the official Starlight 4.0.4 DLL in GameDir/Mods before building." />
+  </Target>
+</Project>
