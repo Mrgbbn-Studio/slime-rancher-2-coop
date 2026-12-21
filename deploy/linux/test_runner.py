@@ -116,6 +116,19 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(environment["WINEPREFIX"], str(self.state / "wine"))
         self.assertNotIn("STEAM_COMPAT_DATA_PATH", environment)
 
+    def test_headless_requires_explicit_opt_in_for_both_runtimes(self):
+        for runtime in ("wine", "proton"):
+            self.environment.update(SR2_RUNTIME=runtime, SR2_STEAM_CLIENT_DIR=str(self.root))
+            for value in ("0", "1"):
+                self.environment["SR2_HEADLESS"] = value
+                command = runner.launch_command(self.config())
+                self.assertEqual("-batchmode" in command, value == "1")
+                self.assertEqual("-nographics" in command, value == "1")
+            for value in ("yes", "true", "", "2"):
+                self.environment["SR2_HEADLESS"] = value
+                with self.assertRaises(runner.ConfigurationError):
+                    self.config()
+
     def test_loader_override_is_added_for_wine_and_proton(self):
         for runtime in ("wine", "proton"):
             with self.subTest(runtime=runtime):

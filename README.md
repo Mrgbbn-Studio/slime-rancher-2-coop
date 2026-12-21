@@ -32,7 +32,7 @@ The installer checks download sizes and SHA-256 hashes, detects conflicting load
 
 The mod was built for SR2 1.3.0 with MelonLoader 0.7.3 and Starlight 4.0.4. A separate Windows test world was loaded automatically, hosted on UDP port 1919, saved, closed and loaded again without a graphics device. **No guest players were connected.**
 
-The Python runner was tested on Windows and Ubuntu, but the game itself has not been run as a Linux service. Persistent server-side player inventories remain unsupported. Labyrinth, Sanctuary, certain slime behaviors, effects and separate world regions need further implementation or multiplayer testing.
+The Python runner was tested on Windows and Ubuntu. A first Linux service trial loaded the game, MelonLoader, Starlight and the mod under Wine 10.0, but failed before hosting with `Steamworks is not initialized` and no readable save for the configured account. **The Linux host is not ready for players.** A normal Steam client session and a valid account-specific save remain required. Persistent server-side player inventories remain unsupported. Labyrinth, Sanctuary, certain slime behaviors, effects and separate world regions need further implementation or multiplayer testing.
 
 See [VERIFICATION.md](VERIFICATION.md) for precise evidence and limits. [Linux deployment files](deploy/linux) start the full game through Wine or Proton; they do not replace the game simulation.
 

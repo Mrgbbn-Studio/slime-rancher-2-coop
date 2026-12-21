@@ -41,6 +41,7 @@ class Configuration:
     shutdown_seconds: int
     heartbeat_seconds: float = 30
     save_stop_seconds: float = 45
+    headless: bool = False
 
     @property
     def control(self) -> Path:
@@ -201,11 +202,15 @@ def load_configuration(environment: dict[str, str]) -> Configuration:
     software = environment.get("SR2_SOFTWARE_RENDERING", "0")
     if software not in ("0", "1"):
         raise ConfigurationError("SR2_SOFTWARE_RENDERING must be 0 or 1.")
+    headless = environment.get("SR2_HEADLESS", "0")
+    if headless not in ("0", "1"):
+        raise ConfigurationError("SR2_HEADLESS must be 0 or 1.")
     prefix = state / ("wine" if runtime == "wine" else "proton")
     if not prefix.resolve().is_relative_to(state):
         raise ConfigurationError("The dedicated runtime prefix must stay inside SR2_STATE_DIR.")
     return Configuration(game, state, runtime, runtime_path, xvfb, steam_client,
-                         software == "1", save_id, readiness, shutdown, save_stop_seconds=save_stop)
+                         software == "1", save_id, readiness, shutdown,
+                         save_stop_seconds=save_stop, headless=headless == "1")
 
 
 def launch_command(config: Configuration) -> list[str]:
@@ -214,6 +219,8 @@ def launch_command(config: Configuration) -> list[str]:
         command.append("run")
     command.extend([str(config.game / "SlimeRancher2.exe"), "-screen-fullscreen", "0",
                     "-screen-width", "1280", "-screen-height", "720"])
+    if config.headless:
+        command.extend(["-batchmode", "-nographics"])
     if config.xvfb:
         command = [str(config.xvfb), "-a", "-s", "-screen 0 1280x720x24 -nolisten tcp"] + command
     return command
@@ -417,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
             stop = threading.Event()
             for signum in (signal.SIGTERM, signal.SIGINT):
                 signal.signal(signum, lambda _signum, _frame: stop.set())
-            log("Starting the full game host. This is not a standalone/headless server.")
+            log("Starting the full game host. This is not a standalone dedicated server.")
             return supervise(config, command, launch_environment(config, dict(os.environ)), stop)
     except (ConfigurationError, OSError, subprocess.SubprocessError) as error:
         log(f"Cannot run: {error}")

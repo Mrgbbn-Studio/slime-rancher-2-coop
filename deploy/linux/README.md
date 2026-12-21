@@ -2,7 +2,7 @@
 
 These files start the **full game with the multiplayer mod** through Wine or Proton. They do not replace Unity or the game simulation and are not a standalone dedicated server. The runner downloads no games, credentials, packages or runtimes. Initial MelonLoader preparation may require additional dependencies.
 
-The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a confirmed usable GPU. **Actual game startup, software rendering and multiplayer connections on Linux remain unverified.** Xvfb supplies a display, not a GPU; installed Wine 6 is not confirmed compatible.
+The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a usable GPU. A first service trial with a separate Wine 10.0 runtime loaded the game, loader and mods in headless mode, but failed before hosting with `Steamworks is not initialized` and no readable save for the configured account. **A working Linux host and multiplayer connections remain unverified.** Xvfb supplies a display, not a GPU. See [the recorded trial](../../VERIFICATION.md#linux-target-and-remaining-gaps).
 
 ## Files and preparation
 
@@ -19,6 +19,8 @@ The inspected Ubuntu 22.04 server had 12 vCPUs and roughly 47 GiB RAM, without a
 3. Place the runner at `/srv/sr2host/runner/sr2-host.py`. The state directory `/var/lib/sr2host` must be writable by that user; the service creates it when installed.
 4. Prepare the selected Wine/Proton runtime and optional `xvfb-run` separately. Proton requires `SR2_STEAM_CLIENT_DIR`. The service protects `/home`, so example paths use `/srv`, `/opt` and `/var/lib`.
 5. Import a copied test save deliberately into the separate prefix and verify its Steam association. The runner does not search for or copy personal saves. The game installation must be writable for loader logs, generated files and configuration.
+
+The full game still needs its normal Steam client session in the same runtime environment. Headless mode does not provide account authentication. Establish that session before starting the game service, then place the disposable save in the authenticated account's save directory. Valve documents [account and simultaneous-use constraints](https://help.steampowered.com/en/faqs/view/71EA-CDCE-FB5C-82B3); do not assume one account can run the host game and a separate player simultaneously. No Steam credentials are included in these deployment files.
 
 ## Loader and runtime
 
@@ -48,7 +50,7 @@ python3 /srv/sr2host/runner/sr2-host.py check
 python3 /srv/sr2host/runner/sr2-host.py run
 ```
 
-The runner uses argument lists, enforces an isolated prefix and locks against a second runner. Without Xvfb, an existing DISPLAY or WAYLAND_DISPLAY is required. `SR2_SOFTWARE_RENDERING=1` requests CPU rendering and WineD3D for Proton, without guaranteeing compatibility or performance. Windows headless loading, hosting, saving and reloading succeeded without guests, but this does not establish Linux support. The runner does not currently enable `-batchmode -nographics`.
+The runner uses argument lists, enforces an isolated prefix and locks against a second runner. Without Xvfb, an existing DISPLAY or WAYLAND_DISPLAY is required. `SR2_SOFTWARE_RENDERING=1` requests CPU rendering and WineD3D for Proton, without guaranteeing compatibility or performance. `SR2_HEADLESS=1` explicitly enables Unity's `-batchmode -nographics` options; the default is `0`. Keep Xvfb enabled for Wine and loader dependencies. Windows headless loading, hosting, saving and reloading succeeded without guests, but this does not establish Linux support. Headless mode does not bypass platform sign-in or change the configured save.
 
 ## Status and service
 

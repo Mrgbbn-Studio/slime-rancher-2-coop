@@ -24,8 +24,8 @@ Most warnings are inherited. One additional Sonar style warning, S3878 in NullGr
 | Player leave lifecycle | 7 passed | Production handlers with substituted game boundaries |
 | UDP receive | 3/3 passed | Real local IPv4 and dual-stack datagrams |
 | Original UDP implementation | 2/3 passed | IPv4 failed because an IPv6 endpoint was supplied to an IPv4 socket |
-| Python runner on Windows | 25 passed | Configuration and artificial child processes |
-| Python runner on Ubuntu | 25 passed | Temporary tests on the target server, no game service installed |
+| Python runner on Windows | 26 passed | Configuration and artificial child processes, including explicit headless opt-in |
+| Python runner on Ubuntu | 26 passed | Same artificial-process suite on the target server; separate from the real game trial |
 | Windows installer | 25 passed, no failures or skips | 24 core cases plus the official loader archive case |
 
 Runner tests distinguish confirmed saves, missing or stale acknowledgements, failures and processes exiting before acknowledgement. They do not prove multiplayer save consistency.
@@ -50,6 +50,10 @@ The 25 installation tests exercised real writes in fake game directories: file p
 
 ## Linux target and remaining gaps
 
-The inspected machine ran Ubuntu 22.04.5 with 12 AMD EPYC vCPUs and approximately 47 GiB RAM. No usable passed-through GPU was confirmed. Wine 6 and Xvfb being installed does not establish game compatibility; Xvfb supplies a display only. The game, MelonLoader and mod have not been run together there, and no permanent game service was installed.
+The machine ran Ubuntu 22.04.5 with 12 AMD EPYC vCPUs and approximately 47 GiB RAM, without a usable passed-through GPU. On December 21, a separate unprivileged account, game installation, Wine prefix and systemd service were installed. A portable Wine 10.0 runtime was used without replacing system Wine 6. The Windows .NET and Windows Desktop 6.0.36 runtimes were verified against Microsoft's published hashes and successfully enumerated under Wine.
+
+The real service trial used `SR2_HEADLESS=1` (`-batchmode -nographics`), Xvfb, the matching game and mod, and a copied disposable test save. MelonLoader, Starlight and the co-op expansion loaded. The game then raised `Steamworks is not initialized`; no Steam client session was available. The supervisor subsequently reported no readable autosave for the configured save ID and stopped the run. The test did **not** reach `hosting`, open a game listener or establish a guest session. The service remains disabled at boot and automatic restarts are disabled pending a successful trial. Steam authentication was not bypassed and the save was not redirected into an unauthenticated account folder.
+
+A separate short-lived, nonce-checked UDP probe completed a PC-to-server round trip on port 1919. The probe then exited. This verifies the network path only, not the mod protocol or game hosting.
 
 Still unverified or unsupported: real multi-PC sessions, player limits, long-running stability, Linux save/restart, sessions with connected guests, persistent server-side inventories, distant world-region simulation, rejoining and full save consistency. Upstream gaps remain in slime behaviors, Labyrinth, Sanctuary and effects. No public-internet security audit was performed.
