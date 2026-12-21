@@ -1,15 +1,15 @@
-# Herkunft der mitgelieferten Bestandteile
+# Dependency provenance
 
-Der Fork basiert auf [Ranching Together](https://github.com/pyeight/SlimeRancher2Multiplayer) bei Commit `619bc4cf871a13dbaee2aef3309f77219efa68dc` unter GPLv3. Das vollständige zu diesem Build gehörende Projekt liegt unter `Source/` im Release-Paket. Änderungen und Prüfstand stehen in `README-MRGBBN.md` und `VERIFICATION.md`.
+This GPLv3 fork is based on [Ranching Together](https://github.com/pyeight/SlimeRancher2Multiplayer), commit `619bc4cf871a13dbaee2aef3309f77219efa68dc`. The release includes corresponding source. Changes and verification are documented in README.md and VERIFICATION.md.
 
-Die folgenden Abhängigkeiten und vier PNG-Ressourcen sind bereits im genannten ursprünglichen Commit enthalten. Die Dateien wurden unverändert übernommen. Die DLLs und ihre Lizenztexte werden in `SR2MP.dll` eingebettet und sind auch im Quellpaket enthalten.
+The original repository tracks these unchanged dependencies and four player-marker PNG images. The dependency DLLs and their license notices are embedded in `SR2MP.dll` and retained in the source package.
 
-| Bestandteil | Version / Herkunft | Lizenz |
+| Component | Version and source | License |
 |---|---|---|
-| DiscordRPC | 1.6.1.70; [Projekt-Release](https://github.com/Lachee/discord-rpc-csharp/releases/tag/v1.6.1) | MIT, `SR2MP/Bundled/DiscordRPC.lic.txt` |
-| SharpOpenNat | 4.0.0; [im Binary referenzierter Quellstand](https://github.com/JeremyAnsel/SharpOpenNat/tree/182abc62972bf4ac58bcffa76b92a254d541bf2f) | MIT, `SR2MP/Bundled/SharpOpenNat.lic.txt` |
-| Vier PlayerMarker-PNGs | `SR2MP/Assets` im ursprünglichen Mod-Projekt | Bestandteil des ursprünglichen Projekts |
+| DiscordRPC | 1.6.1.70; [upstream release](https://github.com/Lachee/discord-rpc-csharp/releases/tag/v1.6.1) | MIT; `SR2MP/Bundled/DiscordRPC.lic.txt` |
+| SharpOpenNat | 4.0.0; [source commit referenced by the binary](https://github.com/JeremyAnsel/SharpOpenNat/tree/182abc62972bf4ac58bcffa76b92a254d541bf2f) | MIT; `SR2MP/Bundled/SharpOpenNat.lic.txt` |
+| Four PlayerMarker PNGs | `SR2MP/Assets` in the upstream project | Part of the upstream project |
 
-Die übernommenen Dateien wurden gegen den angegebenen Ranching-Together-Commit geprüft. Die Drittanbieter-DLLs wurden für diesen Fork nicht nochmals aus ihren eigenen Quellprojekten gebaut.
+Files were compared with the pinned Ranching Together commit. The third-party DLLs were not rebuilt from their own repositories for this release.
 
-**Nicht enthalten:** Slime Rancher 2, Steam, MelonLoader, Starlight, erzeugte Spiel-Interfaces, private Zugangsdaten, Spielstände und das interne Testhilfsmodul. Installation und lokale Build-Referenzen benötigen die eigene Spielkopie sowie die in der Anleitung verlinkten offiziellen Abhängigkeiten. Die ursprüngliche GitHub-CI benötigt private Dienste des ursprünglichen Projekts; der lokale Build verwendet stattdessen `tools/Build.ps1`.
+Not redistributed: Slime Rancher 2, Steam, MelonLoader, Starlight, generated game interfaces, credentials, saves or the internal smoke-test harness. The player setup obtains MelonLoader and Starlight from their official download URLs after explicit user action. Their original licenses apply. The local build script replaces the upstream CI's private build-service dependency.

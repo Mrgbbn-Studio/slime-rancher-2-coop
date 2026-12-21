@@ -1,59 +1,54 @@
-# Mrgbbn Co-op für Slime Rancher 2
+# Slime Rancher 2 Co-op
 
-Experimenteller Multiplayer-Fork von [Ranching Together](https://github.com/pyeight/SlimeRancher2Multiplayer) mit Spieler-Setup und vorbereiteter Host-Automatisierung. Veröffentlicht von [Mrgbbn.Studio](https://github.com/Mrgbbn-Studio), unter Beibehaltung der ursprünglichen Autoren und GPLv3-Lizenz.
+An experimental multiplayer fork of [Ranching Together](https://github.com/pyeight/SlimeRancher2Multiplayer), with a Windows player installer and game-host automation. Open source under GPLv3, with the original authors and license preserved.
 
-**Der aktuelle Stand unterstützt nicht alle Spielmechaniken. Ein eigenständiger Linux-Dedicated-Server oder stabiler Betrieb mit mehreren Spielern sind noch nicht nachgewiesen.**
+**This project does not support every game mechanic. Standalone dedicated-server operation, Linux game hosting and stable sessions with multiple players have not been verified.**
 
-## Für Spieler
+## Install for players
 
-Voraussetzung ist die eigene Steam-PC-Version von **Slime Rancher 2 1.3.0** auf Windows x64.
+Requires your own Steam copy of **Slime Rancher 2 1.3.0**, Windows x64 and an internet connection.
 
-1. Das Spieler-Setup aus den [Releases](https://github.com/Mrgbbn-Studio/mrgbbn-slime-rancher-2-coop/releases) herunterladen und entpacken.
-2. Das Spiel schließen und `Mrgbbn-Coop-Setup.exe` starten.
-3. Den erkannten Spielordner prüfen, gegebenenfalls auswählen, und den Download samt Installation starten.
-4. Das Spiel wie gewohnt über Steam starten. Der erste Modloader-Start kann zusätzlich die .NET-6-Laufzeit installieren und Spielinterfaces erzeugen.
+1. Download the player setup ZIP from [Releases](https://github.com/Mrgbbn-Studio/slime-rancher-2-coop/releases) and extract it.
+2. Save and close the game, then run the setup executable in the extracted folder.
+3. Check the detected game directory and start the download and installation.
+4. Launch the game normally through Steam. The first MelonLoader launch may install the .NET 6 runtime and generate local game interfaces.
 
-Das Setup enthält unsere `SR2MP.dll`. **MelonLoader 0.7.3 und Starlight 4.0.4 werden nach dem ausdrücklichen Download-Klick direkt von ihren offiziellen GitHub-Releases geladen.** Ihre Dateien sind nicht im Setup-Paket enthalten. Für die Installation ist Internet erforderlich; die Abhängigkeiten müssen nicht einzeln gesucht oder kopiert werden.
+The installer includes our tested `SR2MP.dll`. After you click its download button, it obtains **MelonLoader 0.7.3 and Starlight 4.0.4 directly from their official GitHub releases**. These dependencies remain required but do not need to be downloaded or copied manually. Neither dependency is redistributed inside our package.
 
-Alle Mitspieler und der Host benötigen denselben Mod-Build. Für den ersten Versuch einen **neuen, separaten Gast-Spielstand** verwenden: Beim Beitritt ersetzt die ursprüngliche Mod dessen Welt durch die Hostwelt. Normale Spieler benötigen keine `host.json`.
+All players and the host need the same mod build. Use a **new, separate guest save** for testing: joining replaces the opened guest world's contents with the host world. Ordinary players do not need `host.json`.
 
-Das Setup prüft Download-Größe und SHA-256, erkennt bestimmte Loader-Konflikte und doppelte Multiplayer-/Starlight-Assemblies und sichert ersetzte Dateien. Es beendet keine laufenden Spiele, startet kein Spiel und ändert weder Firewall noch Steam-Konfiguration. Fehlgeschlagene Dateischreibvorgänge werden, soweit die Dateien nicht zwischenzeitlich fremd geändert wurden, zurückgerollt. Details: [Spieler-Setup](setup/README.md).
+The installer checks download sizes and SHA-256 hashes, detects conflicting loaders and duplicate mod assemblies, backs up replaced files and attempts rollback after write failures. It does not close running games, launch the game, change the firewall or edit Steam settings. See the [setup guide](setup/README.md).
 
-## Was geändert wurde
+## Changes in this fork
 
-- Automatisches Laden genau einer ausdrücklich ausgewählten Welt und Hoststart nach bestätigter Bereitschaft.
-- Sicherung vor Hoststart sowie Stop-Anforderung mit bestätigtem Schreiben, Flush und zusätzlicher Sicherung.
-- Statusdateien für den Linux-Runner, Startfristen und Begrenzung der Bildrate.
-- Behobener IPv4-Empfang und korrigierte Zuständigkeitsbereinigung beim Verlassen einer Sitzung.
-- Eng begrenzte Grafik-Anpassung für den unter Windows geprüften Betrieb ohne Grafikgerät.
-- Ein gemeinsames Spieler-Setup für den Mod und seine offiziell bezogenen Abhängigkeiten.
+- Load one explicitly selected save and start hosting only after the world is ready.
+- Back up before hosting and acknowledge shutdown only after saving, flushing and backing up the selected world.
+- Write status files for the Linux runner, enforce startup deadlines and limit frame rate.
+- Fix IPv4 reception and ownership cleanup when a player leaves.
+- Apply a narrow decoration-rendering patch for the tested Windows run without a graphics device.
+- Provide a single player setup package that obtains its dependencies from official sources.
 
-## Tatsächlicher Prüfstand
+## Verification and limitations
 
-Der Mod wurde mit MelonLoader 0.7.3 und Starlight 4.0.4 für SR2 1.3.0 gebaut. Unter Windows wurde eine getrennte Testwelt ohne Grafikgerät automatisch geladen, auf UDP-Port 1919 gehostet, gespeichert, beendet und erneut geladen. Dabei waren **keine Gastspieler verbunden**.
+The mod was built for SR2 1.3.0 with MelonLoader 0.7.3 and Starlight 4.0.4. A separate Windows test world was loaded automatically, hosted on UDP port 1919, saved, closed and loaded again without a graphics device. **No guest players were connected.**
 
-Der Python-Runner wurde auch unter Ubuntu getestet. **Das eigentliche Spiel lief dort noch nicht als Server.** Dauerhafte serverseitige Spielerinventare fehlen weiterhin. Labyrinth, Sanctuary, bestimmte Slime-Verhalten, Effekte und voneinander entfernte Spielbereiche benötigen weitere Arbeit beziehungsweise echte Mehrspieler-Tests.
+The Python runner was tested on Windows and Ubuntu, but the game itself has not been run as a Linux service. Persistent server-side player inventories remain unsupported. Labyrinth, Sanctuary, certain slime behaviors, effects and separate world regions need further implementation or multiplayer testing.
 
-Die genaue Abgrenzung von Build, Logiktests und Laufzeittests steht in [VERIFICATION.md](VERIFICATION.md). Die Host-Dateien unter [deploy/linux](deploy/linux) starten das vollständige Spiel über Wine/Proton; sie ersetzen die Spielsimulation nicht.
+See [VERIFICATION.md](VERIFICATION.md) for precise evidence and limits. [Linux deployment files](deploy/linux) start the full game through Wine or Proton; they do not replace the game simulation.
 
-## Selbst bauen
+## Build from source
 
-Die Spielreferenzen werden aus der eigenen, einmal mit MelonLoader gestarteten Installation erzeugt. Spiel-DLLs und Starlight werden nicht in dieses Repository aufgenommen.
+Generate references using your own installation after launching it once with MelonLoader. Game assemblies and Starlight are not included in this repository.
 
 ```powershell
 ./tools/Build.ps1 -GameDir 'D:/SteamLibrary/steamapps/common/Slime Rancher 2'
-```
-
-Das Spieler-Setup lässt sich mit dem Windows-.NET-Framework-Compiler bauen. Der veröffentlichte Setup-Build ist absichtlich an die geprüfte Mod-DLL gebunden; bei einem neuen Build sind Hash und Prüfstand gemeinsam zu aktualisieren.
-
-```powershell
 ./setup/Build.ps1 -ModDll './SR2MP/bin/Release/net6.0/SR2MP.dll'
 ```
 
-Die CI prüft die unabhängig vom Spiel ausführbaren Tests. Sie lädt keine proprietären Spielassemblies herunter und behauptet keinen vollständigen Mod-Build ohne lokale Spielreferenzen.
+The setup build is pinned to the tested mod binary. For a newly built mod, review and update the payload hash in both setup sources and build checks; do not claim the old runtime tests validate a different binary. CI runs tests that do not require proprietary game assemblies.
 
-## Herkunft und Lizenz
+## Attribution and license
 
-Grundlage ist Ranching Together von Shark / py8 und weiteren ursprünglichen Mitwirkenden, Commit `619bc4cf871a13dbaee2aef3309f77219efa68dc`. Die ursprüngliche README liegt unter [UPSTREAM-README.md](UPSTREAM-README.md), die Lizenz unter [LICENSE](LICENSE). Unser Fork wird nicht vom ursprünglichen Mod-Team betreut und ist kein offizielles Produkt von Monomi Park.
+Based on Ranching Together by Shark / py8 and its original contributors, commit `619bc4cf871a13dbaee2aef3309f77219efa68dc`. See [UPSTREAM-README.md](UPSTREAM-README.md), [LICENSE](LICENSE) and [DEPENDENCIES.md](DEPENDENCIES.md). This fork is not maintained by the upstream team and is not an official Monomi Park product.
 
-Die [Abhängigkeiten](DEPENDENCIES.md) behalten ihre eigenen Lizenzen. Insbesondere Starlight bleibt eine getrennte, unveränderte Abhängigkeit aus offizieller Quelle und wird hier weder neu gehostet noch in ein Download-Paket eingebettet.
+The GitHub project has been renamed. Existing binary version identifiers, configuration paths and environment variables are retained for compatibility; the published game binary has not been rebuilt as part of this documentation change.
